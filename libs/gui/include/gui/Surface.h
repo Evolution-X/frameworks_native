@@ -989,6 +989,9 @@ protected:
     // BufferQueue when the queue is full. This is used by getQueueBufferInputLocked
     // to set the isDroppable flag on the QueueBufferInput.
     bool mAllowBufferDropping = false;
+    int32_t mGedPid = -1;
+    bool mGedIsSurfaceFlinger = false;
+    uint64_t mGedWndId = 0;
 };
 
 } // namespace android
