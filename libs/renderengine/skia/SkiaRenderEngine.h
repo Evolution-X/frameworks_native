@@ -57,6 +57,9 @@
 #include "filters/RuntimeEffectManager.h"
 #include "filters/StretchShaderFactory.h"
 #include "ui/BlurRegion.h"
+#ifdef MTK_IN_DISPLAY_FINGERPRINT
+#include "../mediatek/SkiaDitherEffect.h"
+#endif
 
 class SkData;
 
@@ -167,6 +170,9 @@ protected:
         ftl_last = Succinct
     };
 
+#ifdef MTK_IN_DISPLAY_FINGERPRINT
+    SkiaDitherEffect * mSkiaDitherEffect = nullptr;
+#endif
     // This is so backends can stop the generic rendering state first before cleaning up
     // backend-specific state. SkiaGpuContexts are invalid after invocation.
     void finishRenderingAndAbandonContexts();

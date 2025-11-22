@@ -203,6 +203,9 @@ struct LayerSettings {
     SampleTarget postProcessTarget;
     bool isOpaqueWithClientRoundedCorners = false;
     uint32_t uniqueLayerId;
+#ifdef MTK_IN_DISPLAY_FINGERPRINT
+    bool enableDither = false;
+#endif
 };
 
 // Keep in sync with custom comparison function in
