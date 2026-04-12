@@ -1040,6 +1040,8 @@ renderengine::RenderEngine::BlurAlgorithm chooseBlurAlgorithm() {
         return renderengine::RenderEngine::BlurAlgorithm::Gaussian;
     } else if (algorithm == "kawase") {
         return renderengine::RenderEngine::BlurAlgorithm::Kawase;
+    } else if (algorithm == "kawase_darkmoon") {
+        return renderengine::RenderEngine::BlurAlgorithm::KawaseDarkmoon;
     } else {
         return renderengine::RenderEngine::BlurAlgorithm::KawaseDualFilterV2;
     }

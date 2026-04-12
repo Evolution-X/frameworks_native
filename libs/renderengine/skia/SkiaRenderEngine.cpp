@@ -91,6 +91,7 @@
 #include "filters/GaussianBlurFilter.h"
 #include "filters/KawaseBlurDualFilterV2.h"
 #include "filters/KawaseBlurFilter.h"
+#include "filters/KawaseDarkmoon.h"
 #include "filters/LutShader.h"
 #include "filters/MouriMap.h"
 #include "filters/RuntimeEffectManager.h"
@@ -374,6 +375,11 @@ SkiaRenderEngine::SkiaRenderEngine(Threaded threaded, PixelFormat pixelFormat,
             ALOGD("Background Blurs Enabled (Kawase dual-filtering V2 algorithm)");
             mBlurFilter = std::make_unique<KawaseBlurDualFilterV2>(mRuntimeEffectManager, mCapture,
                                                                    mTextureCleanupMgr);
+            break;
+        }
+        case BlurAlgorithm::KawaseDarkmoon: {
+            ALOGD("Background Blurs Enabled (Kawase Darkmoon algorithm)");
+            mBlurFilter = std::make_unique<KawaseDarkmoon>(mRuntimeEffectManager);
             break;
         }
     }
