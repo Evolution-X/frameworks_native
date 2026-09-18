@@ -3592,9 +3592,14 @@ std::optional<compositionengine::CompositionRefreshArgs> SurfaceFlinger::addOutp
         } else {
             refreshRate = display->adjustRefreshRate(mScheduler->getPacesetterRefreshRate());
         }
-        const auto vsyncTime = pacesetterTarget.expectedPresentTime();
+        static const bool useLegacyVdsRefreshPacing =
+                base::GetBoolProperty("ro.surface_flinger.use_legacy_vds_refresh_pacing", false);
+        const auto vsyncTime = useLegacyVdsRefreshPacing ? pacesetterTarget.frameBeginTime()
+                                                         : pacesetterTarget.expectedPresentTime();
         if (refreshRate.isValid() && !mScheduler->isVsyncInPhase(vsyncTime, refreshRate)) {
-            mScheduler->scheduleFrame();
+            if (!useLegacyVdsRefreshPacing) {
+                mScheduler->scheduleFrame();
+            }
             continue;
         }
 
