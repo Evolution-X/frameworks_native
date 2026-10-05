@@ -41,6 +41,7 @@ struct BlurRegion {
     int right;
     int bottom;
     std::vector<uint8_t> pathData;
+    int32_t material = 0;
 
     inline bool operator==(const BlurRegion& other) const {
         return blurRadius == other.blurRadius && cornerRadiusTLX == other.cornerRadiusTLX &&
@@ -52,7 +53,8 @@ struct BlurRegion {
                 cornerRadiusBRX == other.cornerRadiusBRX &&
                 cornerRadiusBRY == other.cornerRadiusBRY && alpha == other.alpha &&
                 left == other.left && top == other.top && right == other.right &&
-                bottom == other.bottom && pathData == other.pathData;
+                bottom == other.bottom && pathData == other.pathData &&
+                material == other.material;
     }
 
     inline bool operator!=(const BlurRegion& other) const { return !(*this == other); }
