@@ -353,6 +353,8 @@ private:
 
     sp<Fence> mLastDrawFence;
     std::unique_ptr<BlurFilter> mBlurFilter = nullptr;
+    // Offscreen layer for blurs below the max cross-fade radius, reused across frames.
+    sk_sp<SkSurface> mCompositionLayerSurface;
 
     // Mutex guarding rendering operations, so that internal state related to
     // rendering that is potentially modified by multiple threads is guaranteed thread-safe.
