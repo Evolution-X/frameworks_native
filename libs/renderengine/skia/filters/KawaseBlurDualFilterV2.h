@@ -80,7 +80,12 @@ public:
     // memory is extremely limited.
     std::vector<std::shared_ptr<AutoBackendTexture::LocalRef>> allocateBuffers(
             SkiaGpuContext* context, ui::Size size, bool isProtected) override;
-    void clearPreallocatedBuffers(SkiaGpuContext* /* context */) override {}
+    // Called before the protected context goes away.
+    void clearPreallocatedBuffers(SkiaGpuContext* /* context */) override {
+        for (auto& surface : mCachedProtectedSurfaces) {
+            surface.reset();
+        }
+    }
 
 private:
     static constexpr uint64_t kUnprotectedUsageFlags =
@@ -94,6 +99,9 @@ private:
 
     AutoBackendTexture::CleanupManager& mTextureCleanupMgr;
     const SkiaCapture& mCapture;
+    // Blur surfaces kept across frames when the preallocated textures are not in use.
+    mutable sk_sp<SkSurface> mCachedSurfaces[kMaxSurfaces];
+    mutable sk_sp<SkSurface> mCachedProtectedSurfaces[kMaxSurfaces];
 
     void blurInto(const sk_sp<SkSurface>& drawSurface, const int destWidth,
                   const sk_sp<SkImage>& readImage, const SkIRect& srcRect,

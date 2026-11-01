@@ -356,6 +356,8 @@ private:
     std::unique_ptr<BlurFilter> mBlurFilter = nullptr;
     // Offscreen layer for blurs below the max cross-fade radius, reused across frames.
     sk_sp<SkSurface> mCompositionLayerSurface;
+    // Copy of the destination used as the input of an upper blur layer that cross-fades with it.
+    sk_sp<SkSurface> mBlurInputCopySurface;
 
     // Mutex guarding rendering operations, so that internal state related to
     // rendering that is potentially modified by multiple threads is guaranteed thread-safe.
