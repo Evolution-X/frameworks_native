@@ -85,11 +85,18 @@ PowerAdvisor::PowerAdvisor(std::function<void()>&& sfDisableExpensiveFn,
         return;
     }
 
+    // EXPENSIVE_RENDERING stays on until kExpensiveRenderingHold after the last composite that
+    // asked for it, so isolated composites a few hundred ms apart do not switch it on and off
+    // every time.
+    mExpensiveRenderingTimer.emplace("ExpensiveRenderingTimer", kExpensiveRenderingHold,
+                                     /* resetCallback */ nullptr,
+                                     /* timeoutCallback */ std::move(sfDisableExpensiveFn));
+
     if (timeout <= 0ms) {
         return;
     }
 
-    auto timeoutCallback = [this, disableExpensiveFn = std::move(sfDisableExpensiveFn), timeout] {
+    auto timeoutCallback = [this, timeout] {
         while (true) {
             const nsecs_t now = systemTime();
             const nsecs_t lastUpdate = mLastScreenUpdatedTime.load();
@@ -107,9 +114,6 @@ PowerAdvisor::PowerAdvisor(std::function<void()>&& sfDisableExpensiveFn,
             std::this_thread::sleep_for(remainingTime);
         }
         mSendUpdateImminent.store(true);
-        if (disableExpensiveFn) {
-            disableExpensiveFn();
-        }
     };
 
     mScreenUpdateTimer.emplace("UpdateImminentTimer", timeout,
@@ -123,6 +127,28 @@ void PowerAdvisor::init() {
             mScreenUpdateTimer->start();
         }
     }
+    if (mExpensiveRenderingTimer) {
+        mExpensiveRenderingTimer->start();
+    }
+}
+
+void PowerAdvisor::expireExpensiveRendering() {
+    {
+        std::scoped_lock lock(mExpensiveDisplaysMutex);
+        mExpensiveDisplays.clear();
+    }
+    updateExpensiveRendering();
+    if (mNotifiedExpensiveRendering.load() && mHasExpensiveRendering.load() &&
+        mExpensiveRenderingTimer) {
+        // Try again later, nothing else would switch it off
+        mExpensiveRenderingTimer->reset();
+    }
+}
+
+bool PowerAdvisor::isExpensiveRenderingHeld() {
+    return mExpensiveRenderingTimer &&
+            std::chrono::nanoseconds(systemTime() - mLastExpensiveRenderingTime.load()) <
+            kExpensiveRenderingHold;
 }
 
 void PowerAdvisor::onBootFinished() {
@@ -203,6 +229,12 @@ void PowerAdvisor::setExpensiveRenderingExpected(DisplayId displayId, bool expec
         ALOGV("Skipped sending EXPENSIVE_RENDERING because HAL doesn't support it");
         return;
     }
+    if (expected) {
+        mLastExpensiveRenderingTime.store(systemTime());
+        if (mExpensiveRenderingTimer) {
+            mExpensiveRenderingTimer->reset();
+        }
+    }
     {
         std::scoped_lock lock(mExpensiveDisplaysMutex);
         if (expected) {
@@ -223,6 +255,10 @@ void PowerAdvisor::updateExpensiveRendering() {
     {
         std::scoped_lock lock(mExpensiveDisplaysMutex);
         expectsExpensiveRendering = !mExpensiveDisplays.empty();
+    }
+    if (!expectsExpensiveRendering && isExpensiveRenderingHeld()) {
+        // The expiry timer switches it off once the hold has passed
+        return;
     }
     if (mNotifiedExpensiveRendering.load() != expectsExpensiveRendering) {
         auto ret = getPowerHal().setMode(hal::Mode::EXPENSIVE_RENDERING, expectsExpensiveRendering);
