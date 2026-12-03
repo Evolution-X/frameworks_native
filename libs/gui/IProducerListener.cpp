@@ -242,6 +242,11 @@ bool BnProducerListener::needsReleaseNotify() {
 void BnProducerListener::onBuffersDiscarded(const std::vector<int32_t>& /*discardedSlots*/,
                                             const std::vector<uint64_t>& /*discardedBufferIds*/) {}
 
+// Prebuilt listeners built before android-17.0.0_r2 import the base implementation without the
+// buffer IDs.
+extern "C" void _ZN7android18BnProducerListener18onBuffersDiscardedERKNSt3__16vectorIiNS1_9allocatorIiEEEE(
+        BnProducerListener* /*listener*/, const std::vector<int32_t>& /*discardedSlots*/) {}
+
 bool BnProducerListener::needsAttachNotify() {
     return true;
 }
