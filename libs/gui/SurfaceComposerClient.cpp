@@ -1360,6 +1360,22 @@ sp<IBinder> SurfaceComposerClient::createVirtualDisplay(const std::string& displ
     return status.isOk() ? display : nullptr;
 }
 
+// Prebuilt libraries built against android-17.0.0_r1 import createVirtualDisplay without the
+// includeContentFromAllUids parameter. r1 always included content from all UIDs.
+sp<IBinder> createVirtualDisplayR1(const std::string& displayName, bool isSecure,
+                                   bool optimizeForPower, const std::string& uniqueId,
+                                   uid_t ownerUid, float requestedRefreshRate)
+        __asm__("_ZN7android21SurfaceComposerClient20createVirtualDisplayERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEbbS9_jf");
+
+sp<IBinder> createVirtualDisplayR1(const std::string& displayName, bool isSecure,
+                                   bool optimizeForPower, const std::string& uniqueId,
+                                   uid_t ownerUid, float requestedRefreshRate) {
+    return SurfaceComposerClient::createVirtualDisplay(displayName, isSecure, optimizeForPower,
+                                                       uniqueId, ownerUid,
+                                                       /*includeContentFromAllUids=*/true,
+                                                       requestedRefreshRate);
+}
+
 status_t SurfaceComposerClient::destroyVirtualDisplay(const sp<IBinder>& displayToken) {
     return ComposerServiceAIDL::getComposerService()
             ->destroyVirtualDisplay(displayToken)
