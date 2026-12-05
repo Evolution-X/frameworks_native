@@ -1989,11 +1989,10 @@ status_t SensorService::registerClientListener(
     // can happen at any time from the death notification, which could lead to a race between
     // add/removeFrozenStateChangeCallback()
     status_t frozenErr = binder->addFrozenStateChangeCallback(recipient);
-    if (frozenErr != OK) {
-        // Frozen-state notifications are optional on older kernels.
-        ALOGE_IF(frozenErr != INVALID_OPERATION,
-                 "Failed to addFrozenStateChangeCallback (pid=%d, uid=%d), error=%d. Aborting "
-                 "registration.", pid, uid, frozenErr);
+    // Frozen-state notifications are optional on older kernels, keep the listener without them.
+    if (frozenErr != OK && frozenErr != INVALID_OPERATION) {
+        ALOGE("Failed to addFrozenStateChangeCallback (pid=%d, uid=%d), error=%d. Aborting "
+              "registration.", pid, uid, frozenErr);
         unregisterClientListener(binder);
         return frozenErr;
     }
