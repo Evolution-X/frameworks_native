@@ -463,7 +463,8 @@ constexpr size_t minFlattenedSize(
             sizeof(int) + // scalingMode
             sizeof(uint32_t) + // transform
             sizeof(uint32_t) + // stickyTransform
-            sizeof(bool); // getFrameTimestamps
+            sizeof(bool) + // getFrameTimestamps
+            sizeof(bool); // isDroppable
 }
 
 /**
@@ -509,6 +510,8 @@ inline status_t unflatten(
     FlattenableUtils::read(buffer, size, t->transform);
     FlattenableUtils::read(buffer, size, t->stickyTransform);
     FlattenableUtils::read(buffer, size, t->getFrameTimestamps);
+    // isDroppable has no field in HGraphicBufferProducer::QueueBufferInput.
+    FlattenableUtils::advance(buffer, size, sizeof(bool));
 
     status_t status = unflattenFence(&(t->fence), nh,
             buffer, size, fds, numFds);
