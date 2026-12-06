@@ -61,6 +61,8 @@ public:
                                           const SkRect& blurRect,
                                           LayerSwapChain* swapChain = nullptr) const override;
 
+    bool supportsScaledInput() const override { return true; }
+
 private:
     struct SurfaceCache {
         SkiaGpuContext* context = nullptr;

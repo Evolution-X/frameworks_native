@@ -96,6 +96,17 @@ public:
     virtual void firstFrame(LayerSwapChain* /* swapChain */ = nullptr) {}
     virtual bool supportsPipelining() const { return false; }
 
+    // Whether generateTemporaryImage() honours setInputImageScale().
+    virtual bool supportsScaledInput() const { return false; }
+
+    // Scale of the blur input relative to blurRect's coordinates.
+    void setInputImageScale(float scale) { mInputImageScale = scale; }
+
+    bool drawsPlainBlur() const { return !mLiquidGlass; }
+
+protected:
+    float mInputImageScale = 1.0f;
+
 private:
     SkPaint setupBlurPaint(SkCanvas* canvas, const uint32_t blurRadius, const float zoomScale,
                            const float blurAlpha, const SkRect& blurRect,

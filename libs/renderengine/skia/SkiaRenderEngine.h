@@ -285,6 +285,8 @@ private:
     std::shared_ptr<AutoBackendTexture::LocalRef> getOrCreateBackendTexture(
             const sp<GraphicBuffer>& buffer, bool isOutputBuffer) REQUIRES(mRenderingMutex);
     void initCanvas(SkCanvas* canvas, const DisplaySettings& display);
+    bool canDrawBackdropReduced(const LayerSettings& layer, const DisplaySettings& display,
+                                SkCanvas* dstCanvas);
     void drawShadow(SkCanvas* canvas, const SkRRect& casterRRect,
                     const ShadowSettings& shadowSettings);
     std::future<void> drainOOPRBuffers(const std::vector<OoprLayer>& layers) override;
