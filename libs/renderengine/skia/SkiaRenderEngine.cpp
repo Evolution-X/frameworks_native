@@ -1256,6 +1256,13 @@ void SkiaRenderEngine::drawLayersInternal(
                             requiresCrossFadeWithBlurInput = true;
                         }
                     }
+                    // The layer's own blur regions (Liquid Glass tiles and notification cards in
+                    // the shade) are drawn after its backdrop blur. Without a copy they would blur
+                    // the backdrop just drawn instead of what lies behind the window, so their
+                    // own blur radius would barely show.
+                    if (layer.backgroundBlurRadius > 0 && !layer.blurRegions.empty()) {
+                        requiresCrossFadeWithBlurInput = true;
+                    }
                     if (requiresCrossFadeWithBlurInput) {
                         // If we require cross fading with the blur input, we need to make sure we
                         // make a copy of the surface to the image since we will be writing to the
