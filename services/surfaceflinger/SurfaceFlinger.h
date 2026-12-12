@@ -97,6 +97,7 @@
 #include "MutexUtils.h"
 #include "PowerAdvisor/PowerAdvisor.h"
 #include "QueuedTransactionState.h"
+#include "RefreshRateOverlayNode.h"
 #include "Scheduler/ISchedulerCallback.h"
 #include "Scheduler/RefreshRateSelector.h"
 #include "Scheduler/Scheduler.h"
@@ -731,6 +732,7 @@ private:
     bool mRefreshRateOverlayRenderRate = false;
     // Show render rate overlay offseted to the middle of the screen (e.g. for circular displays)
     bool mRefreshRateOverlayShowInMiddle = false;
+    std::unique_ptr<RefreshRateOverlayNode> mRefreshRateOverlayNode;
     // Show hdr sdr ratio overlay
     bool mHdrSdrRatioOverlay = false;
 
