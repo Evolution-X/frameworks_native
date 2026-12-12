@@ -1423,6 +1423,10 @@ void Scheduler::kernelIdleTimerCallback(PhysicalDisplayId displayId, TimerState 
 void Scheduler::idleTimerCallback(PhysicalDisplayId displayId, TimerState state) {
     if (asPhysicalDisplayId(getPacesetterDisplayId()) != displayId) return;
 
+    if (state == TimerState::Expired &&
+        base::GetBoolProperty("sys.surface_flinger.idle_timer_disabled", false)) {
+        state = TimerState::Reset;
+    }
     applyPolicy(&Policy::idleTimer, state, displayId);
     SFTRACE_INT("ExpiredIdleTimer", static_cast<int>(state));
 }
