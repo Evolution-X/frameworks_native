@@ -36,6 +36,7 @@
 #include <aidl/android/hardware/graphics/common/PixelFormat.h>
 
 static constexpr int kFdBufferSize = 128 * sizeof(int);  // 128 ints
+static constexpr int kP010Venus = 0x7FA30C0A; // HAL_PIXEL_FORMAT_YCbCr_420_P010_VENUS
 
 using namespace android;
 
@@ -335,11 +336,19 @@ int AHardwareBuffer_lockPlanes(AHardwareBuffer* buffer, uint64_t usage,
       android_ycbcr yuvData;
       int result = gBuffer->lockAsyncYCbCr(usage, bounds, &yuvData, fence);
       if (result == 0) {
+        // Only the mapper knows the chroma offset when the allocation has padded rows.
+        if ((format == AHARDWAREBUFFER_FORMAT_YCbCr_P010 || format == kP010Venus) &&
+            (!yuvData.y || !yuvData.cb || !yuvData.cr || !yuvData.ystride ||
+             !yuvData.cstride || yuvData.chroma_step != 4)) {
+            outPlanes->planeCount = 0;
+            gBuffer->unlock();
+            return BAD_VALUE;
+        }
         outPlanes->planeCount = 3;
         outPlanes->planes[0].data = yuvData.y;
         // P010 & P210 are word-aligned 10-bit semiplaner, and YCbCr_422_I is a single interleaved
         // plane
-        if (format == AHARDWAREBUFFER_FORMAT_YCbCr_P010 ||
+        if (format == AHARDWAREBUFFER_FORMAT_YCbCr_P010 || format == kP010Venus ||
             format == AHARDWAREBUFFER_FORMAT_YCbCr_P210 ||
             format == AHARDWAREBUFFER_FORMAT_YCbCr_422_I) {
             outPlanes->planes[0].pixelStride = 2;
@@ -777,7 +786,7 @@ bool AHardwareBuffer_formatIsYuv(uint32_t format) {
         case 0x7FA30C06: // HAL_PIXEL_FORMAT_YCbCr_420_SP_VENUS_UBWC
         case 0x7FA30C07: // HAL_PIXEL_FORMAT_YCbCr_420_SP_4R_UBWC
         case 0x7FA30C09: // HAL_PIXEL_FORMAT_YCbCr_420_TP10_UBWC
-        case 0x7FA30C0A: // HAL_PIXEL_FORMAT_YCbCr_420_P010_VENUS
+        case kP010Venus:
         case 0x113:      // HAL_PIXEL_FORMAT_NV21_ZSL
         case 0x114:      // HAL_PIXEL_FORMAT_YCrCb_420_SP_VENUS
         case 0x116:      // HAL_PIXEL_FORMAT_NV12_HEIF
