@@ -1984,6 +1984,11 @@ status_t SensorService::registerClientListener(
         return BAD_VALUE;
     }
 
+    sp<IBinder> binder = IInterface::asBinder(listener);
+    if (binder->localBinder() != nullptr) {
+        return INVALID_OPERATION;
+    }
+
     pid_t pid = IPCThreadState::self()->getCallingPid();
     uid_t uid = IPCThreadState::self()->getCallingUid();
 
@@ -1996,7 +2001,6 @@ status_t SensorService::registerClientListener(
     }
 
     sp<ClientStateRecipient> recipient = new ClientStateRecipient(this, listener, pid, uid);
-    sp<IBinder> binder = IInterface::asBinder(listener);
 
     status_t err = binder->linkToDeath(recipient);
     if (err != OK) {
