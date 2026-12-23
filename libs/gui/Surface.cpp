@@ -3783,4 +3783,12 @@ void Surface::ProducerListenerProxy::setOnDroppedCallback(
     mOnDroppedCallbackData = data;
 }
 
+// Prebuilt libraries built before android-17.0.0_r2 import the constructor without the surface
+// config, which is looked up when it is missing.
+extern "C" void _ZN7android7SurfaceC1ERKNS_2spINS_22IGraphicBufferProducerEEEbRKNS1_INS_7IBinderEEE(
+        void* surface, const sp<IGraphicBufferProducer>& bufferProducer, bool controlledByApp,
+        const sp<IBinder>& surfaceControlHandle) {
+    new (surface) Surface(bufferProducer, controlledByApp, surfaceControlHandle);
+}
+
 }; // namespace android
