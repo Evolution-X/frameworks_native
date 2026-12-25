@@ -1630,6 +1630,14 @@ void SkiaRenderEngine::drawLayersInternal(
                     if (layer.backgroundBlurRadius > 0 && !layer.blurRegions.empty()) {
                         requiresCrossFadeWithBlurInput = true;
                     }
+                    // Glass slabs sample the unblurred input whatever their blur radius is.
+                    for (const auto& region : layer.blurRegions) {
+                        if (region.blurRadius > 0 &&
+                            mBlurFilter->glassSamplesInput(region.material) &&
+                            !getBlurRRect(region).isRect()) {
+                            requiresCrossFadeWithBlurInput = true;
+                        }
+                    }
                     if (requiresCrossFadeWithBlurInput) {
                         // If we require cross fading with the blur input, we need to make sure we
                         // make a copy of the surface to the image since we will be writing to the

@@ -104,6 +104,9 @@ public:
 
     bool drawsPlainBlur() const { return !mLiquidGlass; }
 
+    // Whether a rounded region of this material samples the unblurred input whatever its radius.
+    bool glassSamplesInput(int32_t material) const;
+
 protected:
     float mInputImageScale = 1.0f;
 
