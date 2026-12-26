@@ -2843,6 +2843,7 @@ void Surface::setProducerControlledByApp(bool controlledByApp) {
 // MIUI ADD: START
 void Surface::releaseSlot(int slot) {
     Mutex::Autolock lock(mMutex);
+    if (slot < 0 || static_cast<size_t>(slot) >= mSlots.size()) return;
     if(mDequeuedSlots.count(slot) <= 0) {
         ALOGV("Surface releaseSlot %d",slot);
         if (mReportRemovedBuffers && (mSlots[slot].buffer != nullptr)) {
