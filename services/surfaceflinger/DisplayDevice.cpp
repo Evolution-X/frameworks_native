@@ -455,6 +455,10 @@ void DisplayDevice::enableRefreshRateOverlay(bool enable, bool setByHwc, Fps ref
     }
 }
 
+void DisplayDevice::setOverlayPanelRate(Fps rate) {
+    if (mRefreshRateOverlay) mRefreshRateOverlay->setPanelRate(rate);
+}
+
 void DisplayDevice::updateRefreshRateOverlayRate(Fps refreshRate, Fps renderFps, bool setByHwc) {
     SFTRACE_CALL();
     if (mRefreshRateOverlay) {

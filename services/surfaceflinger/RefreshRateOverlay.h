@@ -57,6 +57,7 @@ public:
     void setLayerStack(ui::LayerStack);
     void setViewport(ui::Size);
     void changeRefreshRate(Fps, Fps);
+    void setPanelRate(Fps);
     void changeRenderRate(Fps);
     void animate();
     bool isSetByHwc() const {
@@ -97,6 +98,7 @@ private:
 
     std::optional<Fps> mRefreshRate;
     std::optional<Fps> mRenderFps;
+    Fps mPanelRate;
     bool mIsVrrIdle = false;
     size_t mFrame = 0;
 
