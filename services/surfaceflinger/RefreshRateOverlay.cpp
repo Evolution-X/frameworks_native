@@ -201,6 +201,12 @@ auto RefreshRateOverlay::getOrCreateBuffers(Fps refreshRate, Fps renderFps, bool
     static const Buffers kNoBuffers;
     if (!mSurfaceControl) return kNoBuffers;
 
+    // Keep Android's latest rate and render FPS intact for updates and read failures.
+    if (mPanelRate.isValid()) {
+        refreshRate = mPanelRate;
+        idle = false;
+    }
+
     // avoid caching different render rates if RenderRate is anyway not visible
     if (!mFeatures.test(Features::RenderRate)) {
         renderFps = 0_Hz;
@@ -278,6 +284,11 @@ void RefreshRateOverlay::setViewport(ui::Size viewport) {
 
 void RefreshRateOverlay::setLayerStack(ui::LayerStack stack) {
     createTransaction().setLayerStack(mSurfaceControl->get(), stack).apply();
+}
+
+void RefreshRateOverlay::setPanelRate(Fps rate) {
+    mPanelRate = rate;
+    if (mRefreshRate && mRenderFps) changeRefreshRate(*mRefreshRate, *mRenderFps);
 }
 
 void RefreshRateOverlay::changeRefreshRate(Fps refreshRate, Fps renderFps) {

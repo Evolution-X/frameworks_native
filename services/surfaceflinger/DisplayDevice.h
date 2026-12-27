@@ -226,6 +226,7 @@ public:
                                   bool showSpinner, bool showRenderRate, bool showInMiddle,
                                   bool setByNode = false) REQUIRES(kMainThreadContext);
     void updateRefreshRateOverlayRate(Fps refreshRate, Fps renderFps, bool setByHwc = false);
+    void setOverlayPanelRate(Fps) REQUIRES(kMainThreadContext);
     bool isRefreshRateOverlayEnabled() const { return mRefreshRateOverlay != nullptr; }
     void animateRefreshRateOverlay();
     void animateHdrSdrRatioOverlay();
