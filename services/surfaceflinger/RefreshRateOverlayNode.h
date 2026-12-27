@@ -23,6 +23,7 @@ public:
     using Callback = std::function<void(Fps)>;
 
     static std::unique_ptr<RefreshRateOverlayNode> create();
+    static bool usesOplusAdfr();
 
     explicit RefreshRateOverlayNode(std::string path);
     ~RefreshRateOverlayNode();

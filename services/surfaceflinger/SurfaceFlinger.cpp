@@ -10185,10 +10185,12 @@ status_t SurfaceFlinger::setSmallAreaDetectionThreshold(int32_t appId, float thr
 
 void SurfaceFlinger::enableRefreshRateOverlay(bool enable) {
     bool setByHwc = getHwComposer().hasCapability(Capability::REFRESH_RATE_CHANGED_CALLBACK_DEBUG);
-    if (enable && !setByHwc && !mRefreshRateOverlayNode) {
+    // ADFR overlays the internal panel reading on top of the normal HWC/SF fallback.
+    const bool adfr = RefreshRateOverlayNode::usesOplusAdfr();
+    if (enable && (adfr || !setByHwc) && !mRefreshRateOverlayNode) {
         mRefreshRateOverlayNode = RefreshRateOverlayNode::create();
     }
-    const bool setByNode = !setByHwc && mRefreshRateOverlayNode;
+    const bool setByNode = !adfr && !setByHwc && mRefreshRateOverlayNode;
     for (const auto& [displayId, physical] : mPhysicalDisplays) {
         if (const auto display = getDisplayDeviceLocked(displayId)) {
             const auto enableOverlay = [&](bool setByHwc) FTL_FAKE_GUARD(kMainThreadContext) {
@@ -10218,17 +10220,24 @@ void SurfaceFlinger::enableRefreshRateOverlay(bool enable) {
         }
     }
 
-    if (!setByNode) {
+    if (!mRefreshRateOverlayNode || (!adfr && !setByNode)) {
         return;
     }
-    if (!enable) {
+    // Enabling again recreates the overlay, which needs a fresh initial sample.
+    if (adfr || !enable) {
         mRefreshRateOverlayNode->stop();
-        return;
     }
+    if (!enable) return;
     mRefreshRateOverlayNode->start([this](Fps refreshRate) {
         static_cast<void>(mScheduler->schedule([=, this]() FTL_FAKE_GUARD(mStateLock)
                                                        FTL_FAKE_GUARD(kMainThreadContext) {
             const PhysicalDisplayId displayId = mFrontInternalDisplayId;
+            if (RefreshRateOverlayNode::usesOplusAdfr()) {
+                if (const auto display = getDisplayDeviceLocked(displayId)) {
+                    display->setOverlayPanelRate(refreshRate);
+                }
+                return;
+            }
             if (const auto display = getDisplayDeviceLocked(displayId)) {
                 if (const auto activeMode = mDisplayModeController.getActiveMode(displayId)) {
                     constexpr bool kSetByHwc = true;
